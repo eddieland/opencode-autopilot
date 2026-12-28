@@ -18,7 +18,7 @@ interface Active {
   baseline: number
   timer: ReturnType<typeof setTimeout>
   checking?: boolean
-  permission?: boolean
+  permissions: Set<string>
 }
 
 function total(t: { input: number; output: number; reasoning: number; cache: { read: number; write: number } }) {
@@ -52,6 +52,8 @@ export default {
     requireHost(ctx.app.version)
     const directory = ctx.location.directory
     const words = new Words()
+    // A replacement can be superseded while the old report is being saved.
+    const replacing = new Map<string, symbol>()
     const active = new Map<string, Active>()
     const cancel = new AbortController()
     const ui = await ctx.rpc.register(rpc, {
@@ -61,9 +63,9 @@ export default {
         if (!state) {
           return (await ctx.storage.get(key(id))) ?? ''
         }
-        const { run, permission } = state
+        const { run, permissions } = state
         return `Autopilot ON · ${run.goal} · ${run.turns}/${run.config.turns} · ${run.open.size} deferred${
-          permission ? ' · permission pending' : ''
+          permissions.size > 0 ? ' · permission pending' : ''
         } · /autopilot off`
       },
     })
@@ -85,7 +87,13 @@ export default {
     }
 
     const events = ctx.event.subscribe({
-      types: ['session.execution.interrupted', 'session.execution.failed', 'permission.replied', 'session.deleted'],
+      types: [
+        'session.execution.interrupted',
+        'session.execution.failed',
+        'permission.asked',
+        'permission.replied',
+        'session.deleted',
+      ],
       signal: cancel.signal,
     })
     void (async () => {
@@ -93,6 +101,7 @@ export default {
         const id = event.data.sessionID
         const state = active.get(id)
         if (event.type === 'session.deleted') {
+          replacing.delete(id)
           words.sessions.delete(id)
           if (state) {
             await stop(id, state, 'Session deleted')
@@ -103,9 +112,14 @@ export default {
         if (!state || event.created < state.run.started) {
           continue
         }
-        if (event.type === 'permission.replied') {
-          state.permission = false
+        // Only the paired events carry request IDs. Status never resolves a permission.
+        if (event.type === 'permission.asked') {
+          state.permissions.add(event.data.id)
           await changed(id)
+        } else if (event.type === 'permission.replied') {
+          if (state.permissions.delete(event.data.requestID)) {
+            await changed(id)
+          }
         } else {
           await stop(id, state, event.type === 'session.execution.failed' ? 'Execution failed' : 'Interrupted')
         }
@@ -118,19 +132,17 @@ export default {
       }
     })
 
-    // Observational only. The caller waits for OpenCode's original permission decision.
-    await ctx.permission.hook('evaluate', (event) => {
-      const state = active.get(event.sessionID)
-      if (state && event.effect === 'ask') {
-        state.permission = true
-        return changed(event.sessionID)
-      }
-    })
-
     await ctx.session.hook('prompt', async ({ sessionID, metadata, prompt }) => {
-      words.append(sessionID, prompt.text, metadata)
       const state = active.get(sessionID)
-      if (state && metadata?.checkAutopilot !== state.nonce) {
+      if (metadata?.checkAutopilot !== undefined) {
+        if (metadata.checkAutopilot !== state?.nonce) {
+          throw new Error('Autopilot run ended before its prompt arrived')
+        }
+        return
+      }
+      replacing.delete(sessionID)
+      words.append(sessionID, prompt.text, metadata)
+      if (state) {
         await stop(sessionID, state, 'User took over')
       }
     })
@@ -142,21 +154,39 @@ export default {
         async execute({ sessionID: id, prompt, delivery }) {
           const goal = prompt.text.trim()
           const previous = active.get(id)
-          if (previous) {
-            await stop(id, previous, 'Switched off', goal === 'off')
-          }
+          replacing.delete(id)
           if (goal === 'off') {
-            if (!previous) {
+            words.sessions.delete(id)
+            if (previous) {
+              await stop(id, previous, 'Switched off', true)
+            } else {
               await ctx.storage.remove(key(id))
               await changed(id)
             }
             return
+          }
+          if (previous) {
+            const token = Symbol('replacement')
+            replacing.set(id, token)
+            try {
+              await stop(id, previous, 'Switched off')
+              if (replacing.get(id) !== token) {
+                return
+              }
+            } finally {
+              if (replacing.get(id) === token) {
+                replacing.delete(id)
+              }
+            }
           }
           if (!goal) {
             throw new Error('Use /autopilot <goal> or /autopilot off')
           }
           const settings = config(directory)
           words.append(id, goal)
+          // Freeze one run's evidence. A takeover prompt starts the next pending set.
+          const evidence = Object.freeze(words.get(id))
+          words.sessions.delete(id)
           const run: Run = new Run(
             goal,
             settings,
@@ -170,6 +200,7 @@ export default {
                   action: 'shell',
                   resources: [command],
                 })
+                signal.throwIfAborted()
                 return runCheck(directory, command, signal)
               },
               judge: (body) =>
@@ -195,12 +226,13 @@ export default {
                   )
                 }),
             },
-            words.get(id),
+            evidence,
           )
           const state: Active = {
             run,
             nonce: randomUUID(),
             baseline: 0,
+            permissions: new Set(),
             timer: setTimeout(() => void stop(id, state, 'Time budget reached', true), settings.seconds * 1000),
           }
           active.set(id, state)
@@ -253,6 +285,8 @@ export default {
               throw new Error(reason)
             }
             await changed(id)
+            context.signal.throwIfAborted()
+            state.run.abort.signal.throwIfAborted()
             return {
               output: { answers: replies.map((s) => [s]) },
               content: `Autopilot guidance. No permission grant:\n${replies.join('\n')}`,
@@ -353,6 +387,7 @@ export default {
         clearTimeout(state.timer)
         state.run.abort.abort()
       }
+      replacing.clear()
       active.clear()
     }
   },
