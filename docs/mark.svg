@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Autopilot">
+<rect x="2" y="2" width="76" height="76" rx="19" fill="#112738"/>
+<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 55 34 21h11l17 34" stroke="#f3f5ed"/>
+<path d="m29 47 8 8 17-19" stroke="#64e5be"/>
+</g></svg>

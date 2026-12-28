@@ -1,0 +1,35 @@
+{
+  "name": "opencode-check-autopilot",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Experimental OpenCode 2 plugin for supervised, check-driven coding sessions",
+  "exports": {
+    ".": "./dist/server.js",
+    "./server": "./dist/server.js",
+    "./tui": "./dist/tui.jsx"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts",
+    "compare": "node test/compare.ts",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "replay": "node test/replay.ts",
+    "pretest": "npm run build",
+    "test:replay": "node test/replay-smoke.ts"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.6.7",
+    "@types/node": "^24",
+    "solid-js": "^1.9.17",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "private": true
+}
