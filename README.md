@@ -48,8 +48,14 @@ npm install --offline --ignore-scripts --no-save /absolute/path/eddieland-openco
 node -p 'require("node:url").pathToFileURL(require("node:path").resolve("node_modules/@eddieland/opencode-autopilot")).href'
 ```
 
-Keep the installation directory in place while the plugin is enabled. Use a fresh session for every trial. Earlier user
-messages in a reused session may influence the judge.
+Keep the installation directory in place while the plugin is enabled. Use a fresh session for every trial.
+
+A start uses the pending unmarked prompts in that session and your new goal, up to 100 sentences. They count for one
+run. A takeover prompt becomes pending for the next run. Use `/autopilot off` to clear pending prompts even when idle.
+Neither command clears OpenCode history. Pending messages may be unrelated to the goal.
+
+Restate limits with every goal. Prior approvals expire, and earlier holds and quantity limits also leave the judge's
+evidence. Keep lasting restrictions in OpenCode permissions.
 
 ## Try one small repair
 

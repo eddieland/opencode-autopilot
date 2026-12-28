@@ -127,6 +127,13 @@ export async function host(choose: (req: Request) => Reply | Promise<Reply>) {
     env: {
       PATH: process.env.PATH,
       HOME: home,
+      XDG_DATA_HOME: join(home, '.local/share'),
+      XDG_CACHE_HOME: join(home, '.cache'),
+      XDG_STATE_HOME: join(home, '.local/state'),
+      HTTP_PROXY: 'http://127.0.0.1:1',
+      HTTPS_PROXY: 'http://127.0.0.1:1',
+      OPENCODE_DISABLE_DEFAULT_PLUGINS: 'true',
+      OPENCODE_DISABLE_LSP_DOWNLOAD: 'true',
       XDG_CONFIG_HOME: join(home, '.config'),
       OPENCODE_DISABLE_MODELS_FETCH: 'true',
       OPENCODE_DISABLE_AUTOUPDATE: 'true',

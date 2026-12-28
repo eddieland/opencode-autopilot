@@ -58,9 +58,13 @@ The prompt hook sees the input before attachment materialization in
 origin metadata in `identity-c8229vpq.js:125–149`. The ledger accepts the
 literal goal and unmarked prompt text in this session. It ignores metadata,
 attached files, tool results, synthetic messages, assistant history, fenced
-code, quotations and several common labels for pasted text. It retains up
-to 100 sentences in memory since plugin activation. It discards them on
-session deletion or restart. Only the final report is stored in plugin
+code, quotations and several common labels for pasted text. Each start consumes up to the last 100 pending sentences including the goal.
+The judge and tool guard use this fixed snapshot. A new start cannot cite
+it, even if startup failed after capture. A takeover prompt queues for
+the next start. Pending prompts stay in memory until capture, explicit
+off, session deletion or restart. They may be stale. Prior restrictions
+expire alongside approvals, so repeat all limits in the new goal and
+keep durable restrictions in OpenCode permissions. Only the final report is stored in plugin
 storage. It can include quoted sentences, so keep secrets out of prompts.
 
 OpenCode exposes no proof of who typed an unmarked prompt. Pasted instructions
