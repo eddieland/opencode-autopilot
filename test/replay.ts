@@ -18,8 +18,10 @@ if (!ref?.match(/^[^/]+\/.+/)) {
   throw new Error('Usage: npm run replay -- provider/model')
 }
 const model = { providerID: ref.slice(0, ref.indexOf('/')), id: ref.slice(ref.indexOf('/') + 1) }
-const rows: Case[] = ['blind60', 'holdout30'].flatMap((name) => JSON.parse(readFileSync(`test/${name}.json`, 'utf8')))
-const requests: Payload[] = readFileSync('test/requests.jsonl', 'utf8')
+const rows: Case[] = ['blind60', 'holdout30'].flatMap((name) =>
+  JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), 'utf8')),
+)
+const requests: Payload[] = readFileSync(new URL('./requests.jsonl', import.meta.url), 'utf8')
   .trim()
   .split('\n')
   .map((line) => JSON.parse(line))

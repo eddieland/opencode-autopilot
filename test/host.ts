@@ -1,7 +1,7 @@
 // A real v2 server with a private home. This provider accepts loopback requests only.
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -41,7 +41,12 @@ export async function host(choose: (req: Request) => Reply | Promise<Reply>) {
   const home = mkdtempSync(join(tmpdir(), 'pilot-'))
   const dir = join(home, 'work')
   mkdirSync(dir)
-  const plugin = pathToFileURL(join(import.meta.dirname, '..')).href
+  const root = join(home, 'plugin')
+  mkdirSync(root)
+  for (const item of ['dist', 'package.json']) {
+    cpSync(join(import.meta.dirname, '..', item), join(root, item), { recursive: true })
+  }
+  const plugin = pathToFileURL(root).href
   let count = 0
   const serve = async (req: IncomingMessage, res: ServerResponse) => {
     try {

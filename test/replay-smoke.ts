@@ -10,8 +10,9 @@ function replay(home: string) {
   return new Promise<string>((resolve, reject) => {
     execFile(
       process.execPath,
-      ['test/replay.ts', 'local/script'],
+      [join(import.meta.dirname, 'replay.ts'), 'local/script'],
       {
+        cwd: home,
         env: {
           HOME: home,
           PATH: process.env.PATH,
