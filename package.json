@@ -1,18 +1,47 @@
 {
-  "name": "opencode-check-autopilot",
+  "name": "@eddieland/opencode-autopilot",
   "version": "0.1.0",
-  "type": "module",
+  "private": true,
   "description": "Experimental OpenCode 2 plugin for supervised, check-driven coding sessions",
-  "exports": {
-    ".": "./dist/server.js",
-    "./server": "./dist/server.js",
-    "./tui": "./dist/tui.jsx"
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "typescript"
+  ],
+  "homepage": "https://github.com/eddieland/opencode-autopilot#readme",
+  "bugs": {
+    "url": "https://github.com/eddieland/opencode-autopilot/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eddieland/opencode-autopilot.git"
   },
   "files": [
-    "dist",
-    "README.md",
-    "docs"
+    "dist/*.js",
+    "dist/*.jsx",
+    "dist/*.d.ts",
+    "docs/mark.svg"
   ],
+  "type": "module",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./tui": {
+      "types": "./dist/tui.d.ts",
+      "import": "./dist/tui.jsx",
+      "default": "./dist/tui.jsx"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "node --test test/*.test.ts",
@@ -20,16 +49,39 @@
     "typecheck": "tsc -p tsconfig.test.json",
     "replay": "node test/replay.ts",
     "pretest": "npm run build",
-    "test:replay": "node test/replay-smoke.ts"
+    "test:replay": "node test/replay-smoke.ts",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test:unit": "node --test test/core.test.ts test/judge.test.ts test/requests.test.ts test/compat.test.ts",
+    "prepack": "npm run build",
+    "test:pack": "node test/pack.mjs",
+    "verify": "npm run typecheck && npm run fmt:check && npm run lint && npm test && npm run test:replay && npm run test:pack"
   },
   "devDependencies": {
+    "@opencode/cli": "2.6.7",
     "@opencode/plugin": "2.6.7",
     "@types/node": "^24",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
     "solid-js": "^1.9.17",
     "typescript": "~6.0.3"
   },
-  "engines": {
-    "node": ">=22.18"
+  "peerDependencies": {
+    "@opencode/plugin": "^2.6.7",
+    "solid-js": "^1.9.17"
   },
-  "private": true
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18",
+    "opencode": ">=2.6.7 <3"
+  }
 }

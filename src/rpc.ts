@@ -1,9 +1,9 @@
 export const rpc = {
-  id: "check-autopilot",
+  id: 'check-autopilot',
   methods: {
-    status: { input: { type: "string" }, output: { type: "string" } }
+    status: { input: { type: 'string' }, output: { type: 'string' } },
   },
   events: {
-    changed: { schema: { type: "object", properties: { sessionID: { type: "string" } }, required: ["sessionID"] } }
-  }
+    changed: { schema: { type: 'object', properties: { sessionID: { type: 'string' } }, required: ['sessionID'] } },
+  },
 } as const
