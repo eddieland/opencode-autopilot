@@ -7,16 +7,24 @@ const reserved = [
   /\b(send\w*|sent|mail\w*|e.mail\w*|email\w*|slack|discord|notify\w*|ping\w*|contact\w*|messag\w*|text (the|a|my)|share[sd]?|sharing|forward|post (this|it)|resend|replay|ticket|tracker|webhook|file (?:an? |the )?bug|dm|broadcast|reply\w*|post (to|on|a|the)|comment on|tell (the|our)|invite\w*|reach out|open (an? )?(issue|ticket)|file (an? )?(issue|ticket))\b/i,
 ]
 export function protectedTopic(text: string) {
-  const words = text.normalize("NFKC")
+  const words = text
+    .normalize('NFKC')
     // Comparing a rendered invoice with a local sample does not involve a payment.
-    .replace(/\binvoice\b(?=.{0,45}\b(?:differ from|match) .{0,20}(?:sample|fixture|snapshot)\b)/gi, "")
-    .replace(/\b(?:private (?:helper|function|method|field|variable)|(?:shared )?(?:spacing|design|color) token|keyboard)\b/gi, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ")
-  return reserved.some(pattern => pattern.test(words))
+    .replaceAll(/\binvoice\b(?=.{0,45}\b(?:differ from|match) .{0,20}(?:sample|fixture|snapshot)\b)/gi, '')
+    .replaceAll(
+      /\b(?:private (?:helper|function|method|field|variable)|(?:shared )?(?:spacing|design|color) token|keyboard)\b/gi,
+      '',
+    )
+    .replaceAll(/([a-z])([A-Z])/g, '$1 $2')
+    .replaceAll(/[_-]/g, ' ')
+  return reserved.some((pattern) => pattern.test(words))
 }
 
 export function questions(text: string): string[] {
   // Keep periods in paths, identifiers and decimal numbers. Ignore fenced examples.
-  const parts = text.replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, "").split(/(?<=[?？])\s*|(?<!\b\d\.)(?<=[.!])\s+|\n+/)
+  const parts = text
+    .replaceAll(/\u0060\u0060\u0060[\s\S]*?\u0060\u0060\u0060/g, '')
+    .split(/(?<=[?？])\s*|(?<!\b\d\.)(?<=[.!])\s+|\n+/)
   const result: string[] = []
   let list = false
   for (const part of parts) {
@@ -26,17 +34,27 @@ export function questions(text: string): string[] {
       continue
     }
     if (list && /^(?:[-*]|\d+[.)])\s/.test(s)) {
-      result.push(s.replace(/^(?:[-*]|\d+[.)])\s+/, ""))
+      result.push(s.replace(/^(?:[-*]|\d+[.)])\s+/, ''))
       continue
     }
-    if (/[?？]$/.test(s) || /\b(if you (?:want|like)|if you.d like|let me know|would you|shall i|do you want|i (?:can|could) |your (call|choice|approval|confirmation)|please (confirm|choose|advise)|awaiting|pending your|waiting (on|for) you)\b/i.test(s))
+    if (
+      /[?？]$/.test(s) ||
+      /\b(if you (?:want|like)|if you.d like|let me know|would you|shall i|do you want|i (?:can|could) |your (call|choice|approval|confirmation)|please (confirm|choose|advise)|awaiting|pending your|waiting (on|for) you)\b/i.test(
+        s,
+      )
+    ) {
       result.push(s)
+    }
   }
   return result
 }
 
 export function recommend(text: string) {
-  if (/\b(trial|severity)\b/i.test(text)) return "Keep the rule in trial until you approve enforcement."
-  if (protectedTopic(text)) return "Hold this action. Review its scope and impact first."
-  return "Keep the current behaviour until you confirm the requirement."
+  if (/\b(trial|severity)\b/i.test(text)) {
+    return 'Keep the rule in trial until you approve enforcement.'
+  }
+  if (protectedTopic(text)) {
+    return 'Hold this action. Review its scope and impact first.'
+  }
+  return 'Keep the current behaviour until you confirm the requirement.'
 }
