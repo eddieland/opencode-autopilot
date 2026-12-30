@@ -48,15 +48,15 @@
     "compare": "node test/compare.ts",
     "typecheck": "tsc -p tsconfig.test.json",
     "replay": "node test/replay.ts",
-    "pretest": "npm run build",
+    "pretest": "pnpm build",
     "test:replay": "node test/replay-smoke.ts",
     "lint": "oxlint --type-aware --deny-warnings",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "test:unit": "node --test test/core.test.ts test/judge.test.ts test/requests.test.ts test/compat.test.ts",
-    "prepack": "npm run build",
+    "prepack": "pnpm build",
     "test:pack": "node test/pack.mjs",
-    "verify": "npm run typecheck && npm run fmt:check && npm run lint && npm test && npm run test:replay && npm run test:pack"
+    "verify": "pnpm typecheck && pnpm fmt:check && pnpm lint && pnpm test && pnpm test:replay && pnpm test:pack"
   },
   "devDependencies": {
     "@opencode/cli": "2.6.7",
@@ -83,5 +83,6 @@
   "engines": {
     "node": ">=22.18",
     "opencode": ">=2.6.7 <3"
-  }
+  },
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }
