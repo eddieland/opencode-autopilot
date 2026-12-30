@@ -3,21 +3,21 @@
 Run these from the source package with Node 22.18+ and OpenCode 2.6.7 on PATH. I used Node 24.22.3 on Linux. The package has four direct development dependencies and no runtime npm dependencies. OpenCode supplies the TUI runtime.
 
 ```sh
-npm ci
-npm run typecheck
-npm test
-npm run compare
-npm run test:replay
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm compare
+pnpm test:replay
 ```
 
-`npm test` builds the package and starts a real OpenCode server in a disposable home. The agent is a scripted OpenAI-compatible provider listening on 127.0.0.1. It has no API keys and no model weights. Tests include a pending permission for the checker, a pending permission for the question tool, a denial, session isolation, a human interrupt during a slow check and the three budgets. The decision API is tested with a stub. The text fallback runs through the real server. The separate replay smoke test verifies the exact 90 prompts received over loopback. Its scripted reply always chooses the person. It measures transport only.
+`pnpm test` builds the package and starts a real OpenCode server in a disposable home. The agent is a scripted OpenAI-compatible provider listening on 127.0.0.1. It has no API keys and no model weights. Tests include a pending permission for the checker, a pending permission for the question tool, a denial, session isolation, a human interrupt during a slow check and the three budgets. The decision API is tested with a stub. The text fallback runs through the real server. The separate replay smoke test verifies the exact 90 prompts received over loopback. Its scripted reply always chooses the person. It measures transport only.
 
 ## Try a model you already have
 
 From the package directory, replace the argument with the full ID of a decision or chat model configured in your OpenCode **base** configuration.
 
 ```sh
-npm run replay -- provider/model
+pnpm replay provider/model
 ```
 
 This opt-in experiment makes **90 model requests** and can cost money. It sends the [recorded fictional cases](../test/requests.jsonl), including the person's sentences and reserved categories. It sends no expected labels, credentials in the prompt, checkout contents or real session history. It starts a temporary loopback OpenCode server and uses its own configured provider authentication. By default it runs up to three calls at once. Set `REPLAY_PARALLEL=1` for a serial run. A local missing-model lookup during server startup can be retried before any request reaches the provider.
@@ -32,7 +32,7 @@ I froze the implementation, prompts and scoring logic at [7270155](https://githu
 
 TinyLlama 1.1B Chat IQ2_XXS was the largest open chat model I found locally or through the available package registry that fit this CPU environment. The other larger GGUF I found was a 27B model with about 16.8 GB of weights alone, leaving insufficient working memory on this 16 GiB machine. TinyLlama is a heavily quantized stand-in for a small model. Its results do not describe all small models. I used a local CPU runner without the live 3.5-second limit to measure the answers themselves. The helper experiment also has no live deadline.
 
-Use `npm run compare` to regenerate the tables from stored answers without inference. The [40 new requests](../test/fresh.jsonl) use the same schema as the 90. The optional [CPU harness](../test/local.ts) uses node-llama-cpp 3.22.5 with three threads, greedy generation, a 2048-token context and a grammar that constrains only the reply format. For the weights, concatenate the two package/model.part files from slaunt-model-tinyllama-1b-part1 and part2, version 0.1.0, in order. The resulting SHA-256 is `9ee11adf737960ff06123d5c4fba24d12c5b05ba460a7afa88950fbf2b61add0`. Set `GGUF` to the file and `LLAMA_MODULE` to the module entry URL. For a separate reproduction use `node test/local.ts test/requests.jsonl /tmp/local-results.txt`.
+Use `pnpm compare` to regenerate the tables from stored answers without inference. The [40 new requests](../test/fresh.jsonl) use the same schema as the 90. The optional [CPU harness](../test/local.ts) uses node-llama-cpp 3.22.5 with three threads, greedy generation, a 2048-token context and a grammar that constrains only the reply format. For the weights, concatenate the two package/model.part files from slaunt-model-tinyllama-1b-part1 and part2, version 0.1.0, in order. The resulting SHA-256 is `9ee11adf737960ff06123d5c4fba24d12c5b05ba460a7afa88950fbf2b61add0`. Set `GGUF` to the file and `LLAMA_MODULE` to the module entry URL. For a separate reproduction use `node test/local.ts test/requests.jsonl /tmp/local-results.txt`.
 
 ## Reproduce the earlier measurements
 

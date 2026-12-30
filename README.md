@@ -31,14 +31,14 @@ In a clean checkout, inspect the dependencies and run these commands. The integr
 scripted loopback provider.
 
 ```sh
-npm ci
-npm run verify
+pnpm install
+pnpm verify
 npm pack
 ```
 
 Verification checks types, formatting, type-aware lint, unit tests, the pinned server with synthetic responses, scripted
-replay and a clean offline tarball install. Use `npm run fmt` to format changes. The root and `/server` exports provide
-the server. OpenCode loads the `/tui` JSX export and supplies Solid. TypeScript consumers need the matching
+replay and a clean offline tarball install. Use `pnpm fmt` to format changes. The root and `/server` exports provide the
+server. OpenCode loads the `/tui` JSX export and supplies Solid. TypeScript consumers need the matching
 `@opencode/plugin` SDK. Its UI types can require additional peers for full library checking.
 
 For a trial, use a **separate empty directory**. Replace the path with the reviewed tarball you just built.

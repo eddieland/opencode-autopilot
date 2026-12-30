@@ -1,0 +1,6 @@
+# pnpm settings live here, not in package.json.
+
+# Every dependency with an install script must be named, allowed or not.
+# @opencode/cli's puts the binary for this machine in place: without it `opencode`, which the tests start, does not run.
+allowBuilds:
+  '@opencode/cli': true

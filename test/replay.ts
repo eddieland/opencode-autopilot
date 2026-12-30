@@ -15,7 +15,7 @@ import type { Case } from './score.ts'
 // request bodies in requests.jsonl can be sent. Expected labels live elsewhere.
 const ref = process.argv.at(2)
 if (!ref?.match(/^[^/]+\/.+/)) {
-  throw new Error('Usage: npm run replay -- provider/model')
+  throw new Error('Usage: pnpm replay provider/model')
 }
 const model = { providerID: ref.slice(0, ref.indexOf('/')), id: ref.slice(ref.indexOf('/') + 1) }
 const rows: Case[] = ['blind60', 'holdout30'].flatMap((name) =>
